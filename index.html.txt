@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Dairy Corner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(to right,#e8f5e9,#ffffff);
+color:#333;
+}
+
+header{
+background:linear-gradient(135deg,#1b5e20,#43a047);
+color:white;
+padding:30px 20px;
+text-align:center;
+}
+
+header h1{
+font-size:32px;
+}
+
+header p{
+margin-top:5px;
+font-size:14px;
+}
+
+.hero{
+text-align:center;
+padding:40px 20px;
+}
+
+.hero h2{
+font-size:28px;
+color:#2e7d32;
+margin-bottom:10px;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:25px;
+padding:30px;
+}
+
+.card{
+background:white;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+overflow:hidden;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.card-content{
+padding:15px;
+text-align:center;
+}
+
+.card h3{
+color:#2e7d32;
+margin-bottom:5px;
+}
+
+.price{
+font-weight:600;
+margin-bottom:10px;
+}
+
+button{
+background:#2e7d32;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:25px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#1b5e20;
+}
+
+.cart{
+background:white;
+margin:30px;
+padding:25px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+.qr{
+text-align:center;
+margin-top:15px;
+}
+
+.qr img{
+width:200px;
+}
+
+.invoice{
+background:white;
+margin:30px;
+padding:20px;
+border-radius:15px;
+display:none;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+footer{
+background:#1b5e20;
+color:white;
+text-align:center;
+padding:15px;
+margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>The Dairy Corner</h1>
+<p>Owner: Dhammsheel Shende | 📞 8928968471</p>
+</header>
+
+<section class="hero">
+<h2>Fresh & Pure Dairy Products</h2>
+<p>Direct from Farm to Your Home 🥛</p>
+</section>
+
+<section class="products">
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=60">
+<div class="card-content">
+<h3>Fresh Milk</h3>
+<p class="price">₹60 / Liter</p>
+<button onclick="addToCart('Fresh Milk',60)">Add to Cart</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1604908177522-4322e7a54d64?auto=format&fit=crop&w=800&q=60">
+<div class="card-content">
+<h3>Paneer</h3>
+<p class="price">₹350 / Kg</p>
+<button onclick="addToCart('Paneer',350)">Add to Cart</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1625944525533-473f1e0d6f3f?auto=format&fit=crop&w=800&q=60">
+<div class="card-content">
+<h3>Fresh Curd</h3>
+<p class="price">₹80 / Kg</p>
+<button onclick="addToCart('Fresh Curd',80)">Add to Cart</button>
+</div>
+</div>
+
+</section>
+
+<section class="cart">
+<h2>Your Order</h2>
+<div id="cartItems"></div>
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<input type="text" id="name" placeholder="Your Name">
+<input type="text" id="address" placeholder="Delivery Address">
+
+<select id="payment" onchange="showQR()">
+<option value="UPI">UPI</option>
+<option value="COD">Cash on Delivery</option>
+</select>
+
+<div class="qr" id="qrSection" style="display:none;">
+<p>Scan & Pay</p>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8928968471@upi&pn=The Dairy Corner&cu=INR">
+<p>UPI ID: 8928968471@upi</p>
+</div>
+
+<button onclick="generateInvoice()">Place Order</button>
+</section>
+
+<section class="invoice" id="invoice">
+<h2>Invoice</h2>
+<div id="invoiceContent"></div>
+<button onclick="window.print()">Print Invoice</button>
+</section>
+
+<footer>
+© 2026 The Dairy Corner | Fresh • Organic • Trusted
+</footer>
+
+<script>
+let cart=[];
+let total=0;
+
+function addToCart(product,price){
+cart.push({product,price});
+total+=price;
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("cartItems").innerHTML=
+cart.map(i=>`<p>${i.product} - ₹${i.price}</p>`).join("");
+document.getElementById("total").innerText=total;
+}
+
+function showQR(){
+let payment=document.getElementById("payment").value;
+document.getElementById("qrSection").style.display =
+payment==="UPI" ? "block":"none";
+}
+
+function generateInvoice(){
+let name=document.getElementById("name").value;
+let address=document.getElementById("address").value;
+let payment=document.getElementById("payment").value;
+
+if(!name||!address){
+alert("Fill all details");
+return;
+}
+
+let invoice=`
+<p><strong>Name:</strong> ${name}</p>
+<p><strong>Address:</strong> ${address}</p>
+<p><strong>Payment:</strong> ${payment}</p>
+<hr>
+${cart.map(i=>`<p>${i.product} - ₹${i.price}</p>`).join("")}
+<hr>
+<h3>Total: ₹${total}</h3>
+<p>Thank you for shopping at The Dairy Corner!</p>
+`;
+
+document.getElementById("invoiceContent").innerHTML=invoice;
+document.getElementById("invoice").style.display="block";
+}
+</script>
+
+</body>
+</html>
